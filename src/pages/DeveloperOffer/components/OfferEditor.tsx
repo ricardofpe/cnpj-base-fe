@@ -36,7 +36,7 @@ export function OfferEditor({ initial }: { initial: DeveloperProfile }) {
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
       <form
-        className="overflow-hidden rounded-xl border border-ink-100 bg-surface-1 shadow-card"
+        className="terminal-panel overflow-hidden"
         onSubmit={async event => {
           event.preventDefault();
           try {
@@ -47,7 +47,7 @@ export function OfferEditor({ initial }: { initial: DeveloperProfile }) {
         }}
       >
         <div className="border-b border-ink-100 px-5 py-4">
-          <h2 className="text-sm font-semibold text-ink-900">Dados da oferta</h2>
+          <h2 className="font-mono text-sm font-semibold text-ink-950">Dados da oferta</h2>
           <p className="mt-0.5 text-xs text-ink-400">Personalize sua apresentação profissional.</p>
         </div>
 
@@ -106,7 +106,7 @@ export function OfferEditor({ initial }: { initial: DeveloperProfile }) {
           <button
             type="submit"
             disabled={!dirty || mutation.isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-ink-50 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-2 rounded-md bg-brand-700 px-4 py-2 font-mono text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
           >
             <Check size={15} />
             {mutation.isPending ? "Salvando..." : "Salvar oferta"}
@@ -126,7 +126,7 @@ export function OfferEditor({ initial }: { initial: DeveloperProfile }) {
         </div>
       </form>
 
-      <aside className="rounded-xl border border-ink-100 bg-surface-1 p-5 shadow-card xl:sticky xl:top-4">
+      <aside className="terminal-panel p-5 xl:sticky xl:top-4">
         <div className="flex items-center gap-2 mb-1">
           <MessageSquareText size={16} className="text-brand-700" />
           <h2 className="text-sm font-semibold text-ink-900">Prévia da apresentação</h2>

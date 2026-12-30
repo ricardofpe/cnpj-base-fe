@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { MessageSquarePlus, X } from "lucide-react";
 import { contactChannels, type Contact, type ContactChannel } from "../../lib/prospecting";
 
-export function ContactRecorder({ cnpj, contacts, onLog, compact = false }: {
+export function ContactRecorder({ cnpj, contacts, onLog, compact = false, showLabel = false }: {
   cnpj: string; contacts: Contact[]; onLog: (cnpj: string, channel: ContactChannel, note: string) => Promise<void>;
   compact?: boolean;
+  showLabel?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [channel, setChannel] = useState<ContactChannel>("PHONE");
@@ -39,7 +40,12 @@ export function ContactRecorder({ cnpj, contacts, onLog, compact = false }: {
     </details>}
   </>;
   if (compact) return <div>
-    <button type="button" onClick={() => setOpen(true)} title="Registrar contato" aria-label="Registrar contato" className="grid size-8 place-items-center rounded-lg text-ink-500 hover:bg-brand-50 hover:text-brand-800"><MessageSquarePlus size={16} /></button>
+    <button type="button" onClick={() => setOpen(true)} title="Registrar contato" aria-label="Registrar contato"
+      className={showLabel
+        ? "inline-flex min-h-8 items-center gap-1.5 rounded-md border border-ink-200 bg-surface-1 px-2.5 text-xs font-medium text-ink-600 hover:border-brand-400 hover:text-brand-700"
+        : "grid size-8 place-items-center rounded-lg text-ink-500 hover:bg-brand-50 hover:text-brand-800"}>
+      <MessageSquarePlus size={16} />{showLabel && "Registrar contato"}
+    </button>
     {open && <dialog ref={dialog} onCancel={() => setOpen(false)} onDragStart={event => event.stopPropagation()} className="m-auto w-[min(92vw,420px)] rounded-2xl border border-ink-200 bg-ink-50 p-5 text-ink-900 backdrop:bg-black/60">
       <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Registrar contato</h2>
         <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className="grid size-8 place-items-center rounded-lg hover:bg-ink-100"><X size={16} /></button></div>

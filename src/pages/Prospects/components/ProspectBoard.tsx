@@ -19,8 +19,8 @@ export function MeiBadge({ value }: { value?: string }) {
 }
 
 const stageColors = [
-  "bg-slate-400", "bg-blue-400", "bg-cyan-400",
-  "bg-amber-400", "bg-emerald-400", "bg-rose-400",
+  "bg-ink-400", "bg-brand-500", "bg-brand-700",
+  "bg-warn-500", "bg-brand-800", "bg-danger-500",
 ];
 const actionClass =
   "grid size-6 place-items-center rounded text-ink-400 transition hover:bg-ink-100 hover:text-ink-800 disabled:cursor-not-allowed disabled:opacity-30";
@@ -93,11 +93,11 @@ export function ProspectBoard({
                 key={stage}
                 onDragOver={e => { e.preventDefault(); setOverStage(stage); }}
                 onDrop={e => { e.preventDefault(); finishDrag(); if (!moving) void move(e.dataTransfer.getData("text/plain"), stage); }}
-                className={`min-w-[180px] flex-1 rounded-xl border p-2 transition-all duration-150 ${overStage === stage ? "border-brand-600/50 bg-brand-100/20" : "border-ink-100 bg-[#15181f]"}`}
+                className={`min-w-[205px] flex-1 rounded-lg border p-2 transition-all duration-150 ${overStage === stage ? "border-brand-600/50 bg-brand-100/40" : "border-ink-200 bg-surface-1/80"}`}
               >
                 
-                <h3 className="mb-2 flex items-center gap-1.5 px-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-400">
-                  <span className={`size-1.5 rounded-full ${stageColors[index]}`} />
+                <h3 className="mb-2 flex items-center gap-2 border-b border-ink-100 px-1 pb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-500">
+                  <span className={`size-2 rounded-sm ${stageColors[index]}`} />
                   {label}
                   <span className="ml-auto rounded bg-ink-100 px-1.5 py-px text-[10px] font-medium text-ink-500">{cards.length}</span>
                 </h3>
@@ -107,7 +107,7 @@ export function ProspectBoard({
                   {cards.map(item => (
                     <article
                       key={item.cnpj}
-                      className="rounded-lg border border-ink-100 bg-surface-1 shadow-card transition-all duration-100 hover:border-ink-200"
+                      className="rounded-md border border-ink-200 bg-surface-2 shadow-card transition-all duration-150 hover:border-brand-400"
                     >
                       
                       <div className="flex items-start gap-1 px-2 pt-2 pb-1">

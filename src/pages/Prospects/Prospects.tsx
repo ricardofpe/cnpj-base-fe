@@ -1,26 +1,24 @@
 import {
-  ArrowUpRight,
   LayoutGrid,
   List,
-  MapPin,
   Radar,
   Search,
   SlidersHorizontal,
-  Sparkles,
+  SquareTerminal,
 } from "lucide-react";
 import { Pagination } from "../../components/ui/Pagination/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/QueryState/QueryState";
 import { SelectControl } from "../../components/ui/SelectControl/SelectControl";
 import { WorkspaceHeading } from "../../components/ui/WorkspaceHeading/WorkspaceHeading";
-import { isAccompanied, priority, serviceIdea, stages } from "../../lib/prospecting";
+import { isAccompanied, stages } from "../../lib/prospecting";
 import { presenceLabels } from "../../services/digitalPresence.service";
 import { CnpjDetailsDrawer } from "../../shared/Prospects/CnpjDetailsDrawer";
-import { PresenceBadge } from "../../shared/Prospects/PresenceBadge";
 import { PresenceEditor } from "../../shared/Prospects/PresenceEditor";
-import { MeiBadge, ProspectBoard } from "./components/ProspectBoard";
+import { ProspectBoard } from "./components/ProspectBoard";
+import { ProspectList } from "./components/ProspectList";
 import { ProspectSkeleton } from "./components/ProspectSkeleton";
 import { StateFilter } from "./components/StateFilter";
-import { formatCnpj, formatDate, numberFormat } from "../../utils/format";
+import { numberFormat } from "../../utils/format";
 import { useProspectsPage } from "./useProspectsPage";
 
 const niches = [
@@ -44,9 +42,12 @@ export function ProspectsPage() {
       <WorkspaceHeading icon={Radar} section="Workspace" title="Prospecção de clientes" />
 
       
-      <section className="mb-5 rounded-xl border border-ink-100 bg-surface-1 p-4 shadow-card">
+      <section className="terminal-panel mb-6 p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-ink-900">Buscar oportunidades</h2>
+          <h2 className="flex items-center gap-2 font-mono text-sm font-semibold text-ink-950">
+            <SquareTerminal size={16} className="text-brand-700" />
+            Buscar oportunidades
+          </h2>
           <button
             type="button"
             onClick={() => { setDraft(""); setCnaeDraft(""); setStage(""); setBoardScope("results"); setParams({ mei: "all" }); }}
@@ -68,7 +69,7 @@ export function ProspectsPage() {
                 className="h-9 w-full rounded-lg border border-ink-200 bg-surface-2 pl-9 pr-3 text-sm placeholder:text-ink-400 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600/40"
               />
             </div>
-            <button type="submit" data-search-submit="true" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-ink-50 hover:bg-brand-600 transition-colors">
+            <button type="submit" data-search-submit="true" className="rounded-md bg-brand-700 px-4 py-2 font-mono text-sm font-bold transition-colors">
               Buscar
             </button>
           </form>
@@ -161,7 +162,9 @@ export function ProspectsPage() {
       
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-ink-900">Oportunidades</h2>
+          <h2 className="font-mono text-base font-semibold tracking-tight text-ink-950">
+            <span className="mr-2 text-brand-700" aria-hidden="true">›</span>Oportunidades
+          </h2>
           <span className="font-mono text-[11px] text-ink-400">
             {query.isFetching && !showTracked
               ? "Atualizando..."
@@ -277,52 +280,17 @@ export function ProspectsPage() {
         <ProspectBoard items={items} tracking={tracking} onSelect={setSelected} {...boardProps} />
       ) : (
          
-        <div className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-surface-1 shadow-card">
-          {items.map(item => (
-            <article key={item.cnpj} className="grid gap-3 p-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center">
-              <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold text-ink-900">
-                  <button type="button" onClick={() => setSelected(item.cnpj)} className="text-left hover:text-brand-700 transition-colors">
-                    {item.nomeFantasia || item.razaoSocial}
-                  </button>
-                </h3>
-                <p className="font-mono text-[10px] text-ink-400">{formatCnpj(item.cnpj)}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-500">
-                  <MapPin size={11} />
-                  {[item.municipio, item.uf].filter(Boolean).join(", ") || "—"} · {formatDate(item.dataInicioAtividade)}
-                </p>
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <MeiBadge value={item.opcaoMei} />
-                  <PresenceBadge presence={presence[item.cnpj]} loading={presenceLoadingIds.has(item.cnpj)} />
-                  <span className="rounded border border-brand-300/40 bg-brand-100 px-1.5 py-px text-[10px] font-medium text-brand-700">
-                    {stages.find(([v]) => v === (tracking.records[item.cnpj]?.stage || "NEW"))?.[1]}
-                  </span>
-                </div>
-                <p title={serviceIdea(item.cnaePrincipal)} className="mt-1 truncate text-[11px] text-ink-400">
-                  <Sparkles size={11} className="mr-1 inline" />
-                  {serviceIdea(item.cnaePrincipal)}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-mono text-ink-400">{priority(item).score}/100</span>
-                <button
-                  type="button"
-                        disabled={!presenceQuery.data?.configured || verifying || jobActive}
-                  onClick={() => void verify([item.cnpj])}
-                  className="text-brand-700 hover:text-brand-600 disabled:opacity-40"
-                >
-                  Verificar
-                </button>
-                <button type="button" onClick={() => setEditingPresence(item.cnpj)} className="text-ink-500 underline hover:text-ink-800">Editar</button>
-                <button type="button" onClick={() => setSelected(item.cnpj)} className="inline-flex items-center gap-1 font-semibold text-brand-700">
-                  Ficha <ArrowUpRight size={13} />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ProspectList
+          items={items}
+          tracking={tracking}
+          presence={presence}
+          presenceLoadingIds={presenceLoadingIds}
+          canVerify={Boolean(presenceQuery.data?.configured)}
+          verifying={verifying || jobActive}
+          onSelect={setSelected}
+          onVerify={cnpj => void verify([cnpj])}
+          onEditPresence={setEditingPresence}
+        />
       )}
 
       

@@ -48,8 +48,8 @@ export function CnpjDetailsDrawer({
         className="flex h-full w-full max-w-[540px] flex-col overflow-hidden bg-surface-1 border-l border-ink-100 shadow-2xl animate-in"
       >
         <div className="flex items-center justify-between border-b border-ink-100 bg-surface-2 px-5 py-4 sm:px-7">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-400">
-            <Building2 size={15} />
+          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink-500">
+            <Building2 size={15} className="text-brand-700" />
             Ficha da empresa
           </div>
           <button

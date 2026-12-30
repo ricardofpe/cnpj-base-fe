@@ -4,6 +4,7 @@ import { NotFoundPage } from "../pages/NotFound/NotFound";
 import { ProspectsPage } from "../pages/Prospects/Prospects";
 import { PipelinePage } from "../pages/Pipeline/Pipeline";
 import { DeveloperOfferPage } from "../pages/DeveloperOffer/DeveloperOffer";
+import { SettingsPage } from "../pages/Settings/Settings";
 
 export function AppRouter() {
   return (
@@ -17,7 +18,7 @@ export function AppRouter() {
           <Route path="/prospects" element={<ProspectsPage />} />
           <Route path="/accountants" element={<Navigate to="/prospects" replace />} />
           <Route path="/people" element={<Navigate to="/prospects" replace />} />
-          <Route path="/settings" element={<Navigate to="/prospects" replace />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -43,19 +43,28 @@ export function ProspectSkeleton({ view }: { view: "board" | "list" }) {
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-surface-1">
-            {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="grid gap-3 p-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center">
-                <div className="space-y-2">
-                  <SkeletonLine w="w-2/3" h="h-4" />
-                  <SkeletonLine w="w-32" h="h-3" />
-                  <SkeletonLine w="w-48" h="h-3" />
+          <div className="space-y-2.5">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="overflow-hidden rounded-lg border border-ink-200 bg-surface-2">
+                <div className="grid gap-3 p-4 xl:grid-cols-[minmax(220px,1.2fr)_minmax(200px,1fr)_auto] xl:items-center">
+                  <div className="flex gap-3">
+                    <SkeletonLine w="w-9 rounded-md" h="h-9" />
+                    <div className="flex-1 space-y-2">
+                      <SkeletonLine w="w-2/3" h="h-4" />
+                      <SkeletonLine w="w-32" h="h-3" />
+                      <SkeletonLine w="w-40" h="h-3" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <SkeletonLine w="w-20" h="h-5" />
+                    <SkeletonLine w="w-36" h="h-3" />
+                  </div>
+                  <SkeletonLine w="w-24" h="h-8" />
                 </div>
-                <div className="flex gap-2">
-                  <SkeletonLine w="w-16" h="h-5" />
-                  <SkeletonLine w="w-20" h="h-5" />
+                <div className="flex justify-between border-t border-ink-200/70 bg-surface-1/60 px-4 py-2">
+                  <SkeletonLine w="w-28" h="h-8" />
+                  <SkeletonLine w="w-20" h="h-8" />
                 </div>
-                <SkeletonLine w="w-16" h="h-8" />
               </div>
             ))}
           </div>

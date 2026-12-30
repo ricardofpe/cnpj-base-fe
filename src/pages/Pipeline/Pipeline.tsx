@@ -50,11 +50,11 @@ export function PipelinePage() {
           
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {metrics.map(({ label, value, icon: Icon, tone }) => (
-              <section key={label} className="rounded-xl border border-ink-100 bg-surface-1 p-5 shadow-card transition-all hover:border-ink-200 hover:shadow-card-hover">
+              <section key={label} className="terminal-panel p-5 transition-all hover:border-brand-400">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-medium text-ink-400">{label}</p>
-                    <p className="mt-2 font-mono text-3xl font-semibold tracking-tight text-ink-950">{value}</p>
+                    <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-500">{label}</p>
+                    <p className="mt-2 font-mono text-3xl font-semibold tracking-tight text-brand-700">{value}</p>
                   </div>
                   <span className={`grid size-9 shrink-0 place-items-center rounded-lg border ${
                     tone === "green" ? "border-brand-300/40 bg-brand-100 text-brand-700" :
@@ -118,8 +118,8 @@ export function PipelinePage() {
                         height: `${(day.count / maxDay) * 100}%`,
                         minHeight: day.count ? 4 : 0,
                         background: day.count
-                          ? "linear-gradient(to top, #266640, #4ade80)"
-                          : "#1a1d24",
+                          ? "linear-gradient(to top, #397444, #7cf59a)"
+                          : "#1c2a20",
                       }}
                     />
                     <span className="font-mono text-[10px] text-ink-400">{day.label}</span>
