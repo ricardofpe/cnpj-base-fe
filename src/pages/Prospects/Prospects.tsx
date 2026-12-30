@@ -10,6 +10,7 @@ import { ProspectBoard } from "./components/ProspectBoard";
 import { ProspectFilters } from "./components/ProspectFilters";
 import { ProspectList } from "./components/ProspectList";
 import { ProspectSkeleton } from "./components/ProspectSkeleton";
+import { ResultsTransition } from "./components/ResultsTransition";
 import { useProspectsPage } from "./useProspectsPage";
 
 export function ProspectsPage() {
@@ -18,13 +19,13 @@ export function ProspectsPage() {
     draft, setDraft, cnaeDraft, setCnaeDraft, selected, setSelected, stage, setStage,
     view, setView, boardScope, setBoardScope, verifying, verifyProgress, job, setJob,
     presenceMessage, editingPresence, setEditingPresence, tracking, change, goToPage,
-    query, submit, items, trackedItems, showTracked, presenceQuery, presence,
+    query, knownPages, exactPages, submit, items, trackedItems, showTracked, presenceQuery, presence,
     presenceLoadingIds, verify, jobActive, controlJob, boardProps, refreshPresence,
   } = useProspectsPage();
 
   const visibleItems = showTracked ? trackedItems : items || [];
   const countLabel = showTracked ? `${numberFormat.format(trackedItems.length)} acompanhadas`
-    : query.isFetching ? "Atualizando…"
+    : query.isPlaceholderData ? `Carregando página ${page}…`
     : query.data ? query.data.totalExact === false ? "Resultados paginados" : `${numberFormat.format(query.data.total)} empresas`
     : "Empresas ativas";
 
@@ -77,10 +78,12 @@ export function ProspectsPage() {
         {job && <PresenceJobPanel job={job} active={jobActive} onControl={action => void controlJob(action)}
           onClose={() => { localStorage.removeItem("presence-batch-job"); setJob(undefined); }} />}
 
+        <ResultsTransition page={showTracked ? undefined : query.data?.page}
+          pending={!showTracked && query.isFetching && Boolean(query.data)}>
         {showTracked && tracking.loading ? <LoadingState label="Carregando acompanhadas…" /> :
           showTracked && tracking.error ? <ErrorState message="Não foi possível carregar os acompanhamentos." /> :
-          !showTracked && query.isFetching ? <ProspectSkeleton view={view} /> :
-          !showTracked && query.isError ? (
+          !showTracked && query.isLoading ? <ProspectSkeleton view={view} /> :
+          !showTracked && query.isError && !query.data ? (
             <div className="space-y-3">
               <ErrorState message="Não foi possível consultar as empresas." />
               <button type="button" onClick={() => void query.refetch()} className="rounded-md border border-ink-200 px-4 py-2 text-sm text-brand-700">Tentar novamente</button>
@@ -96,8 +99,13 @@ export function ProspectsPage() {
               verifying={verifying || jobActive} onSelect={setSelected}
               onVerify={cnpj => void verify([cnpj])} onEditPresence={setEditingPresence} trackedOnly={showTracked} />
           )}
-        {!showTracked && !query.isFetching && query.data && (
-          <Pagination page={page} totalPages={query.data.totalPages} onChange={goToPage} />
+        </ResultsTransition>
+        {!showTracked && query.isError && query.data && <div role="alert" className="mt-3 flex items-center gap-3 text-xs text-rose-400">
+          Não foi possível atualizar os resultados. <button type="button" onClick={() => void query.refetch()} className="underline">Tentar novamente</button>
+        </div>}
+        {!showTracked && query.data && (
+          <Pagination page={page} totalPages={exactPages ?? knownPages} exact={exactPages !== undefined}
+            pending={query.isPlaceholderData} onChange={goToPage} />
         )}
       </section>
       <CnpjDetailsDrawer cnpj={selected} onClose={() => setSelected(undefined)} tracking={tracking} />

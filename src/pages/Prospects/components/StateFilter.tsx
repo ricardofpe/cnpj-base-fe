@@ -1,5 +1,5 @@
 import { MapPin } from 'lucide-react';
-import { SelectControl } from '../../../components/ui/SelectControl/SelectControl';
+import { DropdownSelect } from '../../../components/ui/DropdownSelect/DropdownSelect';
 
 const STATES = [
   ['AC', 'Acre'], ['AL', 'Alagoas'], ['AP', 'Amapá'], ['AM', 'Amazonas'],
@@ -25,20 +25,13 @@ export function StateFilter({
   compact?: boolean;
 }) {
   return (
-    <label className={`${className} flex max-w-sm flex-col ${compact ? "gap-1" : "gap-2"} text-xs font-semibold text-ink-600`}>
+    <div className={`${className} flex max-w-sm flex-col ${compact ? "gap-1.5" : "gap-2"} text-xs font-semibold text-ink-600`}>
       <span className="flex items-center gap-1.5">
         <MapPin size={13} className="text-ink-400" />
         {label}
       </span>
-      <SelectControl
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">Todos os estados</option>
-        {STATES.map(([uf, name]) => (
-          <option key={uf} value={uf}>{name} ({uf})</option>
-        ))}
-      </SelectControl>
-    </label>
+      <DropdownSelect value={value} label={label} onChange={onChange}
+        options={[{ value: "", label: "Todos os estados" }, ...STATES.map(([uf, name]) => ({ value: uf, label: `${name} (${uf})` }))]} />
+    </div>
   );
 }

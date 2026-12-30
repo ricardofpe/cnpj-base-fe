@@ -87,6 +87,15 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-400); }
 .board-card-thumb { background: #385342; cursor: grab; }
 .board-card-thumb:hover { background: #63866b; }
 .board-card-thumb:active { background: #75b886; cursor: grabbing; }
+
+@keyframes results-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.results-progress { animation: results-progress 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .results-progress { animation: none; width: 100%; }
+}
 @supports not selector(::-webkit-scrollbar) {
   .board-scroll, .board-menu { scrollbar-width: thin; scrollbar-color: #385342 transparent; }
 }

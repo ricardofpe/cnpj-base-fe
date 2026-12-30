@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTracking } from "../../hooks/queries/developerWorkspace/useDeveloperWorkspace";
+import type { CnpjListItem, PaginatedResult } from "../../types/api";
 import { isAccompanied } from "../../lib/prospecting";
 import { getProspects } from "../../services/cnpjs.service";
 import {
@@ -26,7 +27,7 @@ export function useProspectsPage() {
   const presenceFilter = Object.prototype.hasOwnProperty.call(presenceLabels, rawPresence) ? rawPresence as PresenceStatus : undefined;
   const openedAfter = params.get("openedAfter") || "";
   const openedBefore = params.get("openedBefore") || "";
-  const page = Math.max(1, Number(params.get("page")) || 1);
+  const page = Math.max(1, Math.floor(Number(params.get("page")) || 1));
 
   const [draft, setDraft] = useState(search);
   const [cnaeDraft, setCnaeDraft] = useState(cnae);
@@ -61,11 +62,14 @@ export function useProspectsPage() {
     setParams(prev => { const next = new URLSearchParams(prev); next.set("page", String(p)); return next; });
   }
 
-  const query = useQuery({
-    queryKey: ["developer-prospects", search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, page],
+  const queryPrefix = ["developer-prospects", search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore];
+  const query = useQuery<PaginatedResult<CnpjListItem>>({
+    queryKey: [...queryPrefix, page],
     retry: false,
     enabled: boardScope === "results",
     staleTime: 120_000,
+    placeholderData: (previous, previousQuery) => previousQuery &&
+      queryPrefix.every((part, index) => Object.is(part, previousQuery.queryKey[index])) ? previous : undefined,
     queryFn: ({ signal }) => getProspects({
       search, uf, cnae, mei, presence: presenceFilter, openedAfter, openedBefore,
       page, pageSize: 10, sortBy: search ? "priority" : "opened", quickBrowse: true, situacao: "02",
@@ -74,7 +78,7 @@ export function useProspectsPage() {
 
    
   useEffect(() => {
-    if (boardScope !== "results" || !query.data?.totalPages || page >= query.data.totalPages) return;
+    if (boardScope !== "results" || query.isPlaceholderData || !query.data?.totalPages || page >= query.data.totalPages) return;
     void client.prefetchQuery({
       queryKey: ["developer-prospects", search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, page + 1],
       staleTime: 120_000,
@@ -83,7 +87,21 @@ export function useProspectsPage() {
         page: page + 1, pageSize: 10, sortBy: search ? "priority" : "opened", quickBrowse: true, situacao: "02",
       }),
     });
-  }, [boardScope, query.data, page, search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, client]);
+  }, [boardScope, query.data, query.isPlaceholderData, page, search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, client]);
+
+  const cachedPages = client.getQueriesData<PaginatedResult<CnpjListItem>>({ queryKey: queryPrefix })
+    .flatMap(([, data]) => data && (data.items.length || data.page === 1) ? [data] : []);
+  const knownPages = Math.max(1, ...cachedPages.map(data => data.totalPages));
+  const exactPages = cachedPages.find(data => data.totalExact !== false)?.totalPages;
+
+  useEffect(() => {
+    if (boardScope !== "results" || query.isPlaceholderData || !query.data || page <= 1 || query.data.items.length) return;
+    const previous = Math.max(1, ...client.getQueriesData<PaginatedResult<CnpjListItem>>({ queryKey: queryPrefix })
+      .flatMap(([, data]) => data?.items.length && data.page < page ? [data.page] : []));
+    setParams(prev => { const next = new URLSearchParams(prev); next.set("page", String(previous)); return next; }, { replace: true });
+    // The prefix consists of the filter values listed below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardScope, query.isPlaceholderData, query.data, page, client, setParams, search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -242,7 +260,7 @@ export function useProspectsPage() {
     draft, setDraft, cnaeDraft, setCnaeDraft, selected, setSelected, stage, setStage,
     view, setView, boardScope, setBoardScope, verifying, verifyProgress, job, setJob,
     presenceMessage, editingPresence, setEditingPresence, tracking, change, goToPage,
-    query, submit, items, trackedItems, showTracked, presenceQuery, presence,
+    query, knownPages, exactPages, submit, items, trackedItems, showTracked, presenceQuery, presence,
     presenceLoadingIds, verify, jobActive, controlJob, boardProps, refreshPresence,
   };
 }

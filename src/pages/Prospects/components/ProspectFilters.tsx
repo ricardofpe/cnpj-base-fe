@@ -1,6 +1,6 @@
 import type { FormEvent } from "react";
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
-import { SelectControl } from "../../../components/ui/SelectControl/SelectControl";
+import { DropdownSelect } from "../../../components/ui/DropdownSelect/DropdownSelect";
 import { isAccompanied, stages } from "../../../lib/prospecting";
 import { presenceLabels, type PresenceStatus } from "../../../services/digitalPresence.service";
 import { StateFilter } from "./StateFilter";
@@ -63,27 +63,21 @@ export function ProspectFilters({
       </form>
       <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4 @min-[1100px]:contents">
         <StateFilter value={uf} compact label="Estado" className="w-full" onChange={value => change({ uf: value })} />
-        <label className={labelClass}>
+        <div className={labelClass}>
           Enquadramento
-          <SelectControl value={mei || ""} onChange={e => change({ mei: e.target.value })}>
-            <option value="">Todos</option><option value="S">MEI</option><option value="N">Não MEI</option>
-          </SelectControl>
-        </label>
-        <label className={labelClass}>
+          <DropdownSelect label="Enquadramento" value={mei || ""} onChange={value => change({ mei: value })}
+            options={[{ value: "", label: "Todos" }, { value: "S", label: "MEI" }, { value: "N", label: "Não MEI" }]} />
+        </div>
+        <div className={labelClass}>
           Presença digital
-          <SelectControl value={presenceFilter || ""} onChange={e => change({ presence: e.target.value })}>
-            <option value="">Todas</option>
-            {Object.entries(presenceLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </SelectControl>
-        </label>
-        <label className={labelClass}>
+          <DropdownSelect label="Presença digital" value={presenceFilter || ""} onChange={value => change({ presence: value })}
+            options={[{ value: "", label: "Todas" }, ...Object.entries(presenceLabels).map(([value, label]) => ({ value, label }))]} />
+        </div>
+        <div className={labelClass}>
           Etapa nesta página
-          <SelectControl value={stage} onChange={e => setStage(e.target.value)}>
-            <option value="">Todas</option>
-            {stages.filter(([value]) => !tracked || isAccompanied(value)).map(([value, label]) =>
-              <option key={value} value={value}>{label}</option>)}
-          </SelectControl>
-        </label>
+          <DropdownSelect label="Etapa nesta página" value={stage} onChange={setStage}
+            options={[{ value: "", label: "Todas" }, ...stages.filter(([value]) => !tracked || isAccompanied(value)).map(([value, label]) => ({ value, label }))]} />
+        </div>
       </div>
       </div>
 
