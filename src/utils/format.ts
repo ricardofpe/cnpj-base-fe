@@ -16,6 +16,10 @@ export function formatCnpj(value: string) {
 
 export function formatDate(value?: string | null) {
   if (!value) return "—";
+  if (/^\d{8}$/.test(value)) {
+    if (value === "00000000") return "—";
+    return `${value.slice(6, 8)}/${value.slice(4, 6)}/${value.slice(0, 4)}`;
+  }
   const normalized = /^\d{8}$/.test(value)
     ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`
     : value;

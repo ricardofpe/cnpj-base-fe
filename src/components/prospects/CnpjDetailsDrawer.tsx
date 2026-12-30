@@ -1,13 +1,13 @@
+import { ProspectWorkspace, type useTracking } from "./DeveloperWorkspace";
+import { RemoveTrackingButton } from "./RemoveTrackingButton";
 import { useEffect } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowUpRight,
   Building2,
   CalendarDays,
   Mail,
   MapPin,
   Phone,
-  Users,
   X,
 } from "lucide-react";
 import { useCnpjDetail } from "../../hooks/useCnpjDetail";
@@ -18,9 +18,11 @@ import { ErrorState, LoadingState } from "../ui/QueryState";
 export function CnpjDetailsDrawer({
   cnpj,
   onClose,
+  tracking,
 }: {
   cnpj?: string;
   onClose: () => void;
+  tracking?: ReturnType<typeof useTracking>;
 }) {
   const query = useCnpjDetail(cnpj);
   useEffect(() => {
@@ -42,9 +44,9 @@ export function CnpjDetailsDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Detalhes do CNPJ"
-        className="flex h-full w-full max-w-[540px] flex-col overflow-hidden bg-white shadow-2xl animate-in"
+        className="flex h-full w-full max-w-[540px] flex-col overflow-hidden bg-surface-1 border-l border-ink-100 shadow-2xl animate-in"
       >
-        <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4 sm:px-7">
+        <div className="flex items-center justify-between border-b border-ink-100 bg-surface-2 px-5 py-4 sm:px-7">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-400">
             <Building2 size={15} />
             Ficha da empresa
@@ -80,6 +82,10 @@ export function CnpjDetailsDrawer({
                 label={detail.situacaoLabel || "Ativa"}
               />
             </div>
+            {tracking?.loading && <p role="status">Carregando acompanhamento...</p>}
+            {tracking?.error && <p role="alert">Não foi possível carregar o acompanhamento.</p>}
+            {tracking && !tracking.loading && !tracking.error && <ProspectWorkspace key={detail.cnpj} company={detail} record={tracking.records[detail.cnpj]} profile={tracking.profile} onSave={tracking.save} contacts={tracking.contacts} onContact={tracking.logContact} />}
+            {tracking?.records[detail.cnpj] && <div className="mt-3"><RemoveTrackingButton cnpj={detail.cnpj} tracking={tracking} onRemoved={onClose} /></div>}
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-ink-50 p-4">
                 <p className="text-[11px] font-medium text-ink-400">
@@ -120,51 +126,14 @@ export function CnpjDetailsDrawer({
                 value={`${detail.cnaePrincipal || ""} ${detail.cnaePrincipalFormatado || detail.cnaeDescricao || ""}`}
               />
             </div>
-            <div className="mt-6">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-ink-800">
-                  Quadro societário
-                </h3>
-                <span className="text-xs text-ink-400">
-                  {detail.socios?.length || 0} pessoas
-                </span>
-              </div>
-              {detail.socios?.length ? (
-                <div className="divide-y divide-ink-100 rounded-xl border border-ink-100">
-                  {detail.socios.map((socio) => (
-                    <div
-                      key={socio.id}
-                      className="flex items-center gap-3 p-3.5"
-                    >
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-violet-50 text-violet-700">
-                        <Users size={16} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold text-ink-800">
-                          {socio.nomeSocio}
-                        </span>
-                        <span className="mt-1 block text-[11px] text-ink-400">
-                          {socio.qualificacaoDescricao ||
-                            socio.faixaEtaria ||
-                            "Sócio"}
-                        </span>
-                      </span>
-                      <ArrowUpRight size={14} className="text-ink-300" />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="rounded-xl bg-ink-50 p-4 text-xs text-ink-400">
-                  Sem dados societários disponíveis.
-                </p>
-              )}
-            </div>
+
           </div>
         )}
-        <div className="border-t border-ink-100 bg-white px-5 py-4 text-[11px] text-ink-400 sm:px-7">
+        <div className="border-t border-ink-100 bg-surface-2 px-5 py-4 font-mono text-[10px] text-ink-400 sm:px-7">
           Dados consultados na base local e em fontes públicas.
         </div>
       </aside>
+
     </div>
   );
 }

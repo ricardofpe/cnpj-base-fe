@@ -1,4 +1,6 @@
 export interface PaginatedResult<T> {
+  totalExact?: boolean;
+  hasMore?: boolean;
   items: T[];
   total: number;
   page: number;
@@ -55,6 +57,7 @@ export interface CnpjListItem {
   bairro: string;
   capitalSocial: number;
   porteLabel: string;
+  opcaoMei: string;
   telefonePrincipal: string;
   email: string;
   hasPhone: boolean;
@@ -119,6 +122,50 @@ export interface SocioSearchItem {
   sampleCompanyName: string;
   sampleCnpj: string;
   sampleUf: string;
+}
+
+export interface SocioProfileDetail {
+  nomeSocio: string;
+  cnpjCpfSocio: string;
+  identificadorLabel: string;
+  faixaEtariaLabel: string;
+  insights: {
+    totalCompanies: number;
+    activeEstablishments: number;
+    totalCapitalSocial: number;
+    coSociosCount: number;
+    linkedAccountantsCount: number;
+    statesBreakdown: Array<{ uf: string; count: number }>;
+    topCnaes: Array<{ codigo: string; descricao: string; count: number }>;
+  };
+  companies: Array<{
+    cnpj: string;
+    razaoSocial: string;
+    nomeFantasia: string;
+    uf: string;
+    municipio: string;
+    capitalSocial: number;
+    situacaoLabel: string;
+    dataInicioAtividade: string;
+    qualificacaoDescricao: string;
+    dataEntradaSociedade: string;
+    matrizFilialLabel: string;
+    coSocioCount: number;
+  }>;
+  coSocios: Array<{
+    nomeSocio: string;
+    cnpjCpfSocio: string;
+    faixaEtariaLabel: string;
+    qualificacoes: string[];
+    sharedCompaniesCount: number;
+  }>;
+  linkedAccountants: Array<{
+    nome: string;
+    escritorio: string;
+    telefone: string;
+    email: string;
+    sharedCompaniesCount: number;
+  }>;
 }
 
 export interface DatabaseRuntimeInfo {

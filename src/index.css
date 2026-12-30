@@ -1,48 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f6f8f6;
-  --color-ink-50: #f4f7f6;
-  --color-ink-100: #e9eeeb;
-  --color-ink-200: #d8e0dc;
-  --color-ink-300: #b8c5bf;
-  --color-ink-400: #8a9b92;
-  --color-ink-500: #65786f;
-  --color-ink-600: #4b5f56;
-  --color-ink-700: #374a42;
-  --color-ink-800: #263831;
-  --color-ink-900: #1a2b24;
-  --color-ink-950: #101d17;
-  --color-brand-50: #eef8f1;
-  --color-brand-100: #dcefe1;
-  --color-brand-200: #bfdfca;
-  --color-brand-300: #93c9a7;
-  --color-brand-400: #65ad82;
-  --color-brand-500: #408f63;
-  --color-brand-600: #2f7650;
-  --color-brand-700: #286044;
-  --color-brand-800: #234e39;
-  --color-brand-900: #1e402f;
-  --shadow-card:
-    0 2px 8px rgba(19, 42, 31, 0.035), 0 1px 2px rgba(19, 42, 31, 0.025);
-  --shadow-card-hover:
-    0 14px 34px rgba(19, 42, 31, 0.08), 0 2px 8px rgba(19, 42, 31, 0.04);
-  --font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --color-paper: #0d0f12;
+  --color-surface-0: #0d0f12;
+  --color-surface-1: #13161b;
+  --color-surface-2: #191c23;
+  --color-surface-3: #1f232c;
+  --color-ink-50:  #1a1d24;
+  --color-ink-100: #22262f;
+  --color-ink-200: #2d323d;
+  --color-ink-300: #404758;
+  --color-ink-400: #5a6378;
+  --color-ink-500: #7a8599;
+  --color-ink-600: #9aa3b4;
+  --color-ink-700: #b8c0ce;
+  --color-ink-800: #d0d6e0;
+  --color-ink-900: #e4e8ef;
+  --color-ink-950: #f0f3f7;
+  --color-brand-50:  #0a1a10;
+  --color-brand-100: #0f2518;
+  --color-brand-200: #163520;
+  --color-brand-300: #1e4d2d;
+  --color-brand-400: #266640;
+  --color-brand-500: #2d8050;
+  --color-brand-600: #39a865;
+  --color-brand-700: #4ade80;
+  --color-brand-800: #86efac;
+  --color-brand-900: #bbf7d0;
+  --color-accent-500: #22d3ee;
+  --color-accent-700: #06b6d4;
+  --color-accent-900: #cffafe;
+  --color-danger-500: #f87171;
+  --color-danger-900: #fee2e2;
+  --color-warn-500:   #fbbf24;
+
+  --shadow-card:       0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-glow:       0 0 20px rgba(74,222,128,0.12);
+
+  --font-sans:  "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:  "JetBrains Mono", "Fira Code", ui-monospace, monospace;
 }
 
 :root {
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  color: #1a2b24;
-  background: #f6f8f6;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  color: #e4e8ef;
+  background: #0d0f12;
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -50,56 +54,52 @@
   font-optical-sizing: auto;
 }
 
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-button,
-input {
-  font: inherit;
-}
-button {
-  cursor: pointer;
-}
-::selection {
-  color: #1e402f;
-  background: #dcefe1;
-}
+.bg-white { background-color: #13161b; }
+[class~="bg-white/95"] { background-color: #13161bf2; }
+[class~="bg-white/90"] { background-color: #13161be6; }
+.text-white { color: #f0f3f7; }
+.text-brand-700 { color: #4ade80; }
+.text-brand-600 { color: #39a865; }
+.border-white\/\[0\.07\] { border-color: #22262f; }
+input, select, textarea { color: #e4e8ef; }
+input::placeholder, textarea::placeholder { color: #5a6378; }
+::selection { color: #0d0f12; background: #4ade80; }
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+
 :focus-visible {
-  outline: 3px solid rgba(64, 143, 99, 0.35);
+  outline: 2px solid #4ade80;
   outline-offset: 2px;
 }
-
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2d323d; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #404758; }
 .nav-link {
   display: flex;
-  min-height: 44px;
+  min-height: 40px;
   align-items: center;
-  gap: 12px;
-  border-radius: 12px;
-  padding: 0 13px;
-  color: #93a49b;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 0 10px;
+  color: #7a8599;
   font-size: 13px;
   font-weight: 500;
-  transition:
-    color 0.16s ease,
-    background 0.16s ease;
+  transition: color 0.15s ease, background 0.15s ease;
+  position: relative;
 }
 .nav-link:hover {
-  color: #eff7f1;
-  background: rgba(255, 255, 255, 0.055);
+  color: #e4e8ef;
+  background: rgba(255, 255, 255, 0.04);
 }
 .nav-link-active {
-  color: #f3faf5;
-  background: rgba(89, 157, 114, 0.17);
-  box-shadow: inset 2px 0 #70bb8a;
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.08);
 }
-.nav-link-active svg {
-  color: #8ed0a1;
-}
+.nav-link-active svg { color: #4ade80; }
 
 .mobile-nav-item {
   display: flex;
@@ -108,38 +108,40 @@ button {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  color: #8a9b92;
+  color: #5a6378;
   font-size: 10px;
   font-weight: 500;
 }
-.mobile-nav-active {
-  color: #2f7650;
+.mobile-nav-active { color: #4ade80; }
+.mobile-nav-active svg { stroke-width: 2.2; }
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
 }
-.mobile-nav-active svg {
-  stroke-width: 2.2;
+.skeleton {
+  background: linear-gradient(90deg, #1a1d24 25%, #22262f 50%, #1a1d24 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
 }
 
+@keyframes drawer-enter {
+  from { transform: translateX(16px); opacity: 0.5; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+.animate-in { animation: drawer-enter 180ms ease-out; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fade-in 200ms ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-@keyframes drawer-enter {
-  from {
-    transform: translateX(16px);
-    opacity: 0.5;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-.animate-in {
-  animation: drawer-enter 180ms ease-out;
 }
