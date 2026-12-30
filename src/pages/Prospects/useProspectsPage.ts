@@ -21,7 +21,7 @@ export function useProspectsPage() {
   const uf = params.get("uf") || "";
   const cnae = params.get("cnae") || "";
   const meiParam = params.get("mei");
-  const mei = meiParam === null || meiParam === "N" ? "N" : meiParam === "S" ? "S" : undefined;
+  const mei: "S" | "N" | undefined = meiParam === null || meiParam === "N" ? "N" : meiParam === "S" ? "S" : undefined;
   const rawPresence = params.get("presence") || "";
   const presenceFilter = Object.prototype.hasOwnProperty.call(presenceLabels, rawPresence) ? rawPresence as PresenceStatus : undefined;
   const openedAfter = params.get("openedAfter") || "";
@@ -64,6 +64,7 @@ export function useProspectsPage() {
   const query = useQuery({
     queryKey: ["developer-prospects", search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, page],
     retry: false,
+    enabled: boardScope === "results",
     staleTime: 120_000,
     queryFn: ({ signal }) => getProspects({
       search, uf, cnae, mei, presence: presenceFilter, openedAfter, openedBefore,
@@ -73,7 +74,7 @@ export function useProspectsPage() {
 
    
   useEffect(() => {
-    if (!query.data?.totalPages || page >= query.data.totalPages) return;
+    if (boardScope !== "results" || !query.data?.totalPages || page >= query.data.totalPages) return;
     void client.prefetchQuery({
       queryKey: ["developer-prospects", search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, page + 1],
       staleTime: 120_000,
@@ -82,7 +83,7 @@ export function useProspectsPage() {
         page: page + 1, pageSize: 10, sortBy: search ? "priority" : "opened", quickBrowse: true, situacao: "02",
       }),
     });
-  }, [query.data, page, search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, client]);
+  }, [boardScope, query.data, page, search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, client]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -105,7 +106,7 @@ export function useProspectsPage() {
       uf: record.uf || "", cnaePrincipal: record.cnaePrincipal || "", dataInicioAtividade: record.dataInicioAtividade || "",
     }));
 
-  const showTracked = view === "board" && boardScope === "tracked";
+  const showTracked = boardScope === "tracked";
   const presenceIds = (showTracked ? trackedItems : query.data?.items || []).map(item => item.cnpj);
 
   const presenceQuery = useQuery({
@@ -237,7 +238,7 @@ export function useProspectsPage() {
   }
 
   return {
-    setParams, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, page,
+    setParams, search, uf, cnae, mei, presenceFilter, openedAfter, openedBefore, page,
     draft, setDraft, cnaeDraft, setCnaeDraft, selected, setSelected, stage, setStage,
     view, setView, boardScope, setBoardScope, verifying, verifyProgress, job, setJob,
     presenceMessage, editingPresence, setEditingPresence, tracking, change, goToPage,

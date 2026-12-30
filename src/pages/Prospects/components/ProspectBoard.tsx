@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, CalendarDays, Globe, GripVertical, Pencil, Workflow } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Globe, GripVertical, Pencil, Workflow } from "lucide-react";
 import { isAccompanied, stages, type Stage, type Tracking } from "../../../lib/prospecting";
 import { formatCnpj, formatDate } from "../../../utils/format";
 import { ContactRecorder } from "../../../shared/Prospects/ContactRecorder";
@@ -19,11 +19,11 @@ export function MeiBadge({ value }: { value?: string }) {
 }
 
 const stageColors = [
-  "bg-ink-400", "bg-brand-500", "bg-brand-700",
+  "bg-ink-400", "bg-ink-500", "bg-brand-500", "bg-brand-700",
   "bg-warn-500", "bg-brand-800", "bg-danger-500",
 ];
 const actionClass =
-  "grid size-6 place-items-center rounded text-ink-400 transition hover:bg-ink-100 hover:text-ink-800 disabled:cursor-not-allowed disabled:opacity-30";
+  "grid size-8 place-items-center rounded-md text-ink-500 transition hover:bg-brand-100 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-30";
 
 export function ProspectBoard({
   items, tracking, onSelect, presence, presenceLoadingIds,
@@ -44,8 +44,25 @@ export function ProspectBoard({
   const [moving, setMoving] = useState(false);
   const [overStage, setOverStage] = useState<Stage | null>(null);
   const [manualVerifying, setManualVerifying] = useState<Set<string>>(new Set());
+  const [scrollEdges, setScrollEdges] = useState({ left: false, right: false });
   const scroll = useBoardAutoScroll();
   const client = useQueryClient();
+
+  const updateScrollEdges = useCallback(() => {
+    const board = scroll.boardRef.current;
+    if (!board) return;
+    const left = board.scrollLeft > 1;
+    const right = board.scrollLeft + board.clientWidth < board.scrollWidth - 1;
+    setScrollEdges(previous => previous.left === left && previous.right === right ? previous : { left, right });
+  }, [scroll.boardRef]);
+
+  useEffect(() => {
+    const board = scroll.boardRef.current;
+    if (!board) return;
+    const observer = new ResizeObserver(updateScrollEdges);
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [scroll.boardRef, trackedOnly, updateScrollEdges]);
 
   async function verifyOne(cnpj: string) {
     if (!canVerify || verifying || manualVerifying.has(cnpj)) return;
@@ -53,7 +70,7 @@ export function ProspectBoard({
     try {
       await verifyPresenceDirect([cnpj]);
       await client.invalidateQueries({ queryKey: ["digital-presence"] });
-    } catch {   }
+    } catch { setError("Não foi possível verificar a presença digital."); }
     finally {
       setManualVerifying(prev => { const next = new Set(prev); next.delete(cnpj); return next; });
     }
@@ -75,16 +92,16 @@ export function ProspectBoard({
 
   return (
     <>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <p className="text-[11px] text-ink-400">Arraste entre etapas ou use o seletor do cartão.</p>
-        <div className="flex gap-0.5">
-          <button type="button" onClick={() => scrollBoard(-1)} aria-label="Rolar esquerda" className={actionClass}><ArrowLeft size={14} /></button>
-          <button type="button" onClick={() => scrollBoard(1)} aria-label="Rolar direita" className={actionClass}><ArrowRight size={14} /></button>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-xs text-ink-500">Arraste os cartões ou use Mover para alterar a etapa.</p>
+        <div className="flex gap-1">
+          <button type="button" disabled={!scrollEdges.left} onClick={() => scrollBoard(-1)} aria-label="Rolar esquerda" className={actionClass}><ArrowLeft size={15} /></button>
+          <button type="button" disabled={!scrollEdges.right} onClick={() => scrollBoard(1)} aria-label="Rolar direita" className={actionClass}><ArrowRight size={15} /></button>
         </div>
       </div>
       {error && <p role="alert" className="mb-2 text-xs text-rose-400">{error}</p>}
-      <div ref={scroll.boardRef} className="overflow-x-auto pb-2">
-        <div className="flex w-full min-w-max items-stretch gap-2">
+      <div ref={scroll.boardRef} onScroll={updateScrollEdges} className="overflow-x-auto pb-3">
+        <div className="flex w-full min-w-max items-start gap-2">
           {stages.map(([stage, label], index) => {
             if (trackedOnly && !isAccompanied(stage)) return null;
             const cards = items.filter(item => (tracking.records[item.cnpj]?.stage || "NEW") === stage);
@@ -93,7 +110,7 @@ export function ProspectBoard({
                 key={stage}
                 onDragOver={e => { e.preventDefault(); setOverStage(stage); }}
                 onDrop={e => { e.preventDefault(); finishDrag(); if (!moving) void move(e.dataTransfer.getData("text/plain"), stage); }}
-                className={`min-w-[205px] flex-1 rounded-lg border p-2 transition-all duration-150 ${overStage === stage ? "border-brand-600/50 bg-brand-100/40" : "border-ink-200 bg-surface-1/80"}`}
+                className={`flex min-h-36 max-h-[min(68vh,760px)] min-w-[240px] flex-1 flex-col rounded-lg border p-2.5 transition-all duration-150 ${overStage === stage ? "border-brand-600/50 bg-brand-100/40" : "border-ink-200 bg-surface-1/80"}`}
               >
                 
                 <h3 className="mb-2 flex items-center gap-2 border-b border-ink-100 px-1 pb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-500">
@@ -103,27 +120,28 @@ export function ProspectBoard({
                 </h3>
 
                 
-                <div className="space-y-1">
+                <div className="min-h-0 space-y-2 overflow-y-auto">
                   {cards.map(item => (
                     <article
                       key={item.cnpj}
                       className="rounded-md border border-ink-200 bg-surface-2 shadow-card transition-all duration-150 hover:border-brand-400"
                     >
                       
-                      <div className="flex items-start gap-1 px-2 pt-2 pb-1">
+                      <div className="flex items-start gap-2 px-3 pt-3 pb-2">
                         <button
                           type="button"
                           onClick={() => onSelect(item.cnpj)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <span className="block truncate text-[11px] font-semibold leading-tight text-ink-900 hover:text-brand-700 transition-colors">
-                            {item.nomeFantasia || item.razaoSocial}
+                          <span className="flex items-start gap-1 text-sm font-semibold leading-snug text-ink-950 hover:text-brand-700 transition-colors">
+                            <span className="min-w-0 break-words">{item.nomeFantasia || item.razaoSocial}</span>
+                            <ArrowUpRight size={13} className="mt-0.5 shrink-0 text-ink-400" />
                           </span>
-                          <span className="block font-mono text-[9px] leading-tight text-ink-400">
+                          <span className="mt-1 block font-mono text-[11px] text-ink-500">
                             {formatCnpj(item.cnpj)}
                           </span>
-                          <span className="block font-mono text-[9px] leading-tight text-ink-400">
-                            {item.uf} · <CalendarDays size={8} className="inline -mt-px" /> {formatDate(item.dataInicioAtividade)}
+                          <span className="mt-1 block font-mono text-[11px] text-ink-400">
+                            {item.uf || "—"} · <CalendarDays size={11} className="inline -mt-px" /> {formatDate(item.dataInicioAtividade)}
                           </span>
                         </button>
                         <span
@@ -133,12 +151,12 @@ export function ProspectBoard({
                           className="mt-0.5 cursor-grab text-ink-300 hover:text-ink-500"
                           title="Arrastar"
                         >
-                          <GripVertical size={11} aria-hidden="true" />
+                          <GripVertical size={16} aria-hidden="true" />
                         </span>
                       </div>
 
                       
-                      <div className="flex flex-wrap items-center gap-1 px-2 pb-1">
+                      <div className="flex flex-wrap items-center gap-1 px-3 pb-2">
                         <MeiBadge value={item.opcaoMei} />
                         <PresenceBadge
                           presence={presence[item.cnpj]}
@@ -147,7 +165,7 @@ export function ProspectBoard({
                       </div>
 
                       
-                      <div className="flex items-center justify-between border-t border-ink-100/60 px-1.5 py-0.5">
+                      <div className="flex items-center justify-between border-t border-ink-100/60 px-2 py-1">
                         <div className="flex items-center gap-0">
                           <ContactRecorder cnpj={item.cnpj} contacts={tracking.contacts} onLog={tracking.logContact} compact />
                           <button
@@ -158,7 +176,7 @@ export function ProspectBoard({
                             aria-label="Reverificar presença digital"
                             className={actionClass}
                           >
-                            <Globe size={12} />
+                            <Globe size={15} />
                           </button>
                           <button
                             type="button"
@@ -167,14 +185,14 @@ export function ProspectBoard({
                             aria-label="Editar presença digital"
                             className={actionClass}
                           >
-                            <Pencil size={12} />
+                            <Pencil size={15} />
                           </button>
                         </div>
                         <label
-                          className="relative grid size-6 place-items-center rounded text-ink-400 hover:bg-ink-100 hover:text-ink-700 focus-within:ring-1 focus-within:ring-brand-500"
+                          className="relative inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs text-ink-500 hover:bg-brand-100 hover:text-brand-700 focus-within:ring-1 focus-within:ring-brand-500"
                           title="Mover para etapa"
                         >
-                          <Workflow size={12} />
+                          <Workflow size={14} /> Mover
                           <select
                             aria-label="Mover para etapa"
                             disabled={moving || tracking.loading || tracking.error}

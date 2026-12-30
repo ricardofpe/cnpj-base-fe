@@ -1,16 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 
-export function WorkspaceHeading({ icon: Icon, title, section, description }: {
-  icon: LucideIcon; title: string; section: string; description?: string;
+export function WorkspaceHeading({ icon: Icon, title, description }: {
+  icon: LucideIcon; title: string; description?: string;
 }) {
   return (
-    <header className="mb-7">
-      <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-ink-400">
-        <span className="text-brand-700">~/</span>
-        <span>workspace</span>
-        <span className="text-ink-300">/</span>
-        <span className="text-brand-700">{section}</span>
-      </div>
+    <header className="mb-6">
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-brand-300 bg-brand-100 text-brand-700" aria-hidden="true">
           <Icon size={21} strokeWidth={1.7} />

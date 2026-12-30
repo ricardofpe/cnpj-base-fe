@@ -13,12 +13,11 @@ export function Sidebar() {
           <span className="text-brand-600">/</span> Navegação
         </p>
         <nav className="space-y-1" aria-label="Navegação principal">
-          {workspaceNavigation.map(({ path, label, command, icon: Icon }, index) => (
+          {workspaceNavigation.map(({ path, label, icon: Icon }, index) => (
             <NavLink key={path} to={path} className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}>
               <Icon size={17} strokeWidth={1.7} />
               <span className="flex-1">{label}</span>
               <span className="font-mono text-[10px] text-ink-400">0{index + 1}</span>
-              <span className="sr-only">{command}</span>
             </NavLink>
           ))}
         </nav>

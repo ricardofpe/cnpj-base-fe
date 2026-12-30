@@ -7,7 +7,7 @@ type UpdateStatus = {
   availableMonth: string | null; checkedAt: string | null; nextCheckAt: string | null; error: string | null;
 };
 
-export function RfbUpdateStatus() {
+export function RfbUpdateStatus({ showIdle = false }: { showIdle?: boolean }) {
   const { data } = useQuery({
     queryKey: ["rfb-update-status"],
     queryFn: () => request<UpdateStatus>("/rfb-update/status"),
@@ -15,10 +15,15 @@ export function RfbUpdateStatus() {
     retry: false,
   });
 
-  if (!data || !data.enabled) return null;
+  if (!data) return null;
+  if (!data.enabled) return showIdle ? (
+    <p className="rounded-md border border-ink-200 bg-surface-1 px-3 py-2 text-xs text-ink-500">
+      Atualização automática desativada.
+    </p>
+  ) : null;
 
   const labels: Record<string, string> = {
-    idle: "Base sincronizada",
+    idle: "Atualização automática ativa",
     checking: "Consultando Receita Federal",
     downloading: "Baixando nova competência",
     updating: "Importando base",
@@ -27,6 +32,7 @@ export function RfbUpdateStatus() {
 
   const isActive = data.phase === "checking" || data.phase === "downloading" || data.phase === "updating";
   const isError = Boolean(data.error);
+  if (!showIdle && !isActive && !isError && !data.maintenance) return null;
 
   return (
     <div

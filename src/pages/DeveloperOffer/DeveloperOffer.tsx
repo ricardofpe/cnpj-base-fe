@@ -10,7 +10,6 @@ export function DeveloperOfferPage() {
     <>
       <WorkspaceHeading
         icon={Code2}
-        section="Minha oferta"
         title="Minha oferta de desenvolvimento"
         description="Defina como você se apresenta. Seus dados alimentam as mensagens de prospecção."
       />

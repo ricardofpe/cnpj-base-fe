@@ -131,11 +131,12 @@ export function OfferEditor({ initial }: { initial: DeveloperProfile }) {
           <MessageSquareText size={16} className="text-brand-700" />
           <h2 className="text-sm font-semibold text-ink-900">Prévia da apresentação</h2>
         </div>
-        <p className="mb-4 text-xs leading-5 text-ink-400">
-          Atualizada enquanto você edita. Exemplo para uma empresa do varejo.
+        <p className="mb-4 text-xs leading-5 text-ink-500">
+          Exemplo para uma empresa do varejo. A prévia muda enquanto você edita.
         </p>
         <div className="rounded-lg border border-ink-100 bg-surface-2 p-4">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-400 mb-3">
+          <p className="mb-3 border-b border-ink-100 pb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-400">
+            Mensagem
           </p>
           <p className="whitespace-pre-wrap break-words text-sm leading-6 text-ink-800">{preview}</p>
         </div>

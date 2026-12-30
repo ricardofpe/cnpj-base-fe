@@ -1,6 +1,6 @@
 import type { CnpjListItem } from "../types/api";
 
-export const stages = [["NEW", "Nova"], ["CONTACTED", "Contatada"], ["REPLIED", "Respondeu"], ["PROPOSAL", "Proposta"], ["WON", "Cliente"], ["LOST", "Encerrada"]] as const;
+export const stages = [["NEW", "Nova"], ["CONTACT_UNAVAILABLE", "Contato indisponível"], ["CONTACTED", "Contatada"], ["REPLIED", "Respondeu"], ["PROPOSAL", "Proposta"], ["WON", "Cliente"], ["LOST", "Encerrada"]] as const;
 export type Stage = typeof stages[number][0];
 export function isAccompanied(stage: Stage) { return stage !== "NEW"; }
 export type Tracking = { stage: Stage; notes: string; updatedAt: string; companyName?: string | null; uf?: string | null; cnaePrincipal?: string | null; dataInicioAtividade?: string | null };
@@ -26,7 +26,8 @@ export function serviceIdea(cnae = "") {
   if (["49", "50", "51", "52", "53"].includes(sector)) return "Página de serviços e acompanhamento";
   return "Site institucional ou automação comercial";
 }
-export function priority(company: CnpjListItem) {
+export function priority(company: Pick<CnpjListItem, "cnaePrincipal" | "nomeFantasia"> &
+  Partial<Pick<CnpjListItem, "situacaoCadastral" | "hasEmail" | "hasPhone">>) {
   const reasons: string[] = [];
   let score = 0;
   if (company.situacaoCadastral === "02") { score += 30; reasons.push("Cadastro ativo"); }

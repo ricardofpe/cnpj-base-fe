@@ -1,5 +1,6 @@
 import { Database, HardDrive, RefreshCw, Settings, Upload } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { RfbUpdateStatus } from "../../components/layout/RfbUpdateStatus/RfbUpdateStatus";
 import { WorkspaceHeading } from "../../components/ui/WorkspaceHeading/WorkspaceHeading";
 import { ErrorState, LoadingState } from "../../components/ui/QueryState/QueryState";
 import { useDatabaseStatus } from "../../hooks/queries/system/useDatabaseStatus";
@@ -11,7 +12,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <WorkspaceHeading icon={Settings} section="Sistema" title="Configurações"
+      <WorkspaceHeading icon={Settings} title="Configurações"
         description="Consulte a configuração atual da base e o estado das cargas." />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -31,6 +32,7 @@ export function SettingsPage() {
         <div className="terminal-panel p-5"><ErrorState message="Não foi possível consultar o estado da base." /></div>
       ) : (
         <div className="space-y-4">
+          <RfbUpdateStatus showIdle />
           <div className="grid gap-4 md:grid-cols-2">
             <ConfigCard icon={Database} title="Banco de dados" value={data.driver.toUpperCase()}
               detail={data.targetSummary} healthy={data.healthy} />

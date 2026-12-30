@@ -12,9 +12,12 @@ import { formatCnpj, formatDate } from "../../../utils/format";
 import { MeiBadge } from "./ProspectBoard";
 
 type Tracking = ReturnType<typeof useTracking>;
+type ListItem = Pick<CnpjListItem, "cnpj" | "nomeFantasia" | "razaoSocial" | "uf" | "cnaePrincipal" | "dataInicioAtividade"> &
+  Partial<CnpjListItem>;
 
 type ProspectListProps = {
-  items: CnpjListItem[];
+  items: ListItem[];
+  trackedOnly?: boolean;
   tracking: Tracking;
   presence: Record<string, Presence>;
   presenceLoadingIds: Set<string>;
@@ -26,9 +29,9 @@ type ProspectListProps = {
 };
 
 function ProspectListCard({
-  item, tracking, presence, loading, canVerify, verifying, onSelect, onVerify, onEditPresence,
+  item, tracking, presence, loading, canVerify, verifying, onSelect, onVerify, onEditPresence, trackedOnly,
 }: Omit<ProspectListProps, "items" | "presence" | "presenceLoadingIds"> & {
-  item: CnpjListItem;
+  item: ListItem;
   presence?: Presence;
   loading: boolean;
 }) {
@@ -95,8 +98,8 @@ function ProspectListCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 xl:justify-end">
-          <span className="rounded-md border border-ink-200 bg-surface-1 px-2 py-1 font-mono text-[11px] text-brand-700"
-            title="Prioridade da oportunidade">{score}/100</span>
+          {!trackedOnly && <span className="rounded-md border border-ink-200 bg-surface-1 px-2 py-1 font-mono text-[11px] text-brand-700"
+            title="Prioridade da oportunidade">{score}/100</span>}
           <label className="sr-only" htmlFor={`stage-${item.cnpj}`}>Etapa de {item.nomeFantasia || item.razaoSocial}</label>
           <select id={`stage-${item.cnpj}`} value={stage} disabled={moving || tracking.loading || tracking.error}
             onChange={event => void move(event.target.value as Stage)}
