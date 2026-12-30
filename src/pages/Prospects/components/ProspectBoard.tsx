@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Globe, GripVertical, Pencil, Workflow } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Globe, GripVertical, Pencil } from "lucide-react";
+import { BoardStageSelect } from "./BoardStageSelect";
+import { BoardCardScroll } from "./BoardCardScroll";
 import { isAccompanied, stages, type Stage, type Tracking } from "../../../lib/prospecting";
 import { formatCnpj, formatDate } from "../../../utils/format";
 import { ContactRecorder } from "../../../shared/Prospects/ContactRecorder";
@@ -100,7 +102,7 @@ export function ProspectBoard({
         </div>
       </div>
       {error && <p role="alert" className="mb-2 text-xs text-rose-400">{error}</p>}
-      <div ref={scroll.boardRef} onScroll={updateScrollEdges} className="overflow-x-auto pb-3">
+      <div ref={scroll.boardRef} onScroll={updateScrollEdges} className="board-scroll board-scroll-x overflow-x-auto pb-3">
         <div className="flex w-full min-w-max items-start gap-2">
           {stages.map(([stage, label], index) => {
             if (trackedOnly && !isAccompanied(stage)) return null;
@@ -120,7 +122,7 @@ export function ProspectBoard({
                 </h3>
 
                 
-                <div className="min-h-0 space-y-2 overflow-y-auto">
+                <BoardCardScroll>
                   {cards.map(item => (
                     <article
                       key={item.cnpj}
@@ -188,25 +190,12 @@ export function ProspectBoard({
                             <Pencil size={15} />
                           </button>
                         </div>
-                        <label
-                          className="relative inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs text-ink-500 hover:bg-brand-100 hover:text-brand-700 focus-within:ring-1 focus-within:ring-brand-500"
-                          title="Mover para etapa"
-                        >
-                          <Workflow size={14} /> Mover
-                          <select
-                            aria-label="Mover para etapa"
-                            disabled={moving || tracking.loading || tracking.error}
-                            value={stage}
-                            onChange={e => void move(item.cnpj, e.target.value as Stage)}
-                            className="absolute inset-0 cursor-pointer opacity-0"
-                          >
-                            {stages.map(([value, title]) => <option key={value} value={value}>{title}</option>)}
-                          </select>
-                        </label>
+                        <BoardStageSelect value={stage} disabled={moving || tracking.loading || tracking.error}
+                          onChange={next => void move(item.cnpj, next)} />
                       </div>
                     </article>
                   ))}
-                </div>
+                </BoardCardScroll>
 
                 {!cards.length && (
                   <p className="rounded-lg border border-dashed border-ink-200/50 py-3 text-center text-[10px] text-ink-400">

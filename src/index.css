@@ -66,6 +66,31 @@ input::placeholder, textarea::placeholder { color: var(--color-ink-400); }
 ::-webkit-scrollbar-thumb { background: #304638; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #46634e; }
 
+.board-scroll::-webkit-scrollbar,
+.board-menu::-webkit-scrollbar { width: 8px; height: 10px; }
+.board-scroll::-webkit-scrollbar-track,
+.board-menu::-webkit-scrollbar-track { background: transparent; }
+.board-scroll::-webkit-scrollbar-thumb,
+.board-menu::-webkit-scrollbar-thumb {
+  background: #385342;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+.board-scroll::-webkit-scrollbar-thumb:hover,
+.board-menu::-webkit-scrollbar-thumb:hover { background-color: #63866b; }
+.board-scroll::-webkit-scrollbar-thumb:active,
+.board-menu::-webkit-scrollbar-thumb:active { background-color: #75b886; }
+.board-scroll-x::-webkit-scrollbar-track { background: #101914; border-radius: 999px; }
+.board-card-viewport { scrollbar-width: none; }
+.board-card-viewport::-webkit-scrollbar { display: none; }
+.board-card-thumb { background: #385342; cursor: grab; }
+.board-card-thumb:hover { background: #63866b; }
+.board-card-thumb:active { background: #75b886; cursor: grabbing; }
+@supports not selector(::-webkit-scrollbar) {
+  .board-scroll, .board-menu { scrollbar-width: thin; scrollbar-color: #385342 transparent; }
+}
+
 .bg-white { background-color: var(--color-surface-1); }
 [class~="bg-white/95"] { background-color: #101914f2; }
 [class~="bg-white/90"] { background-color: #101914e6; }
